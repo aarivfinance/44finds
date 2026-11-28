@@ -213,6 +213,8 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:50
   <section role="tabpanel" data-panel="sheets" hidden>
     <div class="panel-head"><div><h2>Spreadsheet</h2><p>W2C spreadsheets for finding links.</p></div></div>
     <div class="tiles" id="tiles-sheets"></div>
+    <h3 class="sub">Useful tools</h3>
+    <div class="tiles" id="tiles-tools"></div>
     <form class="addlink" data-group="sheets"><input name="name" placeholder="Spreadsheet name" required><input name="url" type="url" placeholder="https://…" required><button class="btn small" type="submit">Add spreadsheet</button></form>
   </section>
 
@@ -287,7 +289,7 @@ const STAGES=[
   {id:"issue",label:"Issue / return",c:"--s-issue"}
 ];
 const stageOf=id=>STAGES.find(s=>s.id===id)||STAGES[0];
-const PLAT={Instagram:"--ig",YouTube:"--yt",Reddit:"--rd",Yupoo:"--web",Web:"--web",Spreadsheet:"--accent"};
+const PLAT={Instagram:"--ig",YouTube:"--yt",Reddit:"--rd",Yupoo:"--web",Web:"--web",Spreadsheet:"--accent",Tool:"--s-shipped"};
 
 const LINKS={
   creators:[
@@ -306,6 +308,9 @@ const LINKS={
     {name:"RYStore",sub:"Yupoo store",plat:"Yupoo",url:"https://original-copy.x.yupoo.com/"},
     {name:"Tianlai",sub:"Yupoo store",plat:"Yupoo",url:"https://tianlai5070.x.yupoo.com/albums/246991495?uid=1&isSubCate=false&referrercate=5249518"},
     {name:"MVT",sub:"Margiela GATs tracker + links",plat:"Web",url:"https://mvtgats.com/"}
+  ],
+  tools:[
+    {name:"17TRACK",sub:"Track parcels from any carrier",plat:"Tool",url:"https://www.17track.net/en"}
   ],
   sheets:[
     {name:"Tribute Finds",sub:"W2C spreadsheet",plat:"Spreadsheet",url:"https://tributefinds.com/"},
@@ -347,14 +352,14 @@ function tile(l,custom){
 }
 function renderLinks(){
   const groupFor=g=>g==="creators"?["creators"]:[g];
-  ["creators","community","stores","sheets"].forEach(g=>{
+  ["creators","community","stores","sheets","tools"].forEach(g=>{
     const custom=customLinks.filter(l=>l.group===g);
     $("tiles-"+g).innerHTML=LINKS[g].map(l=>tile(l,false)).join("")+custom.map(l=>tile(l,true)).join("");
   });
   const n=g=>LINKS[g].length+customLinks.filter(l=>l.group===g).length;
   $("c-creators").textContent=n("creators")+n("community");
   $("c-stores").textContent=n("stores");
-  $("c-sheets").textContent=n("sheets");
+  $("c-sheets").textContent=n("sheets")+n("tools");
 }
 document.querySelectorAll(".addlink").forEach(f=>f.addEventListener("submit",async e=>{
   e.preventDefault();
