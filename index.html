@@ -192,6 +192,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 36px;color:var(--fain
     <a class="logo" href="#finds" aria-label="44FINDS home"><b>44</b>FINDS</a>
     <nav class="tabs" aria-label="Sections">
       <a class="tab" href="#finds" data-view="finds">All Finds<span class="n" id="n-finds"></span></a>
+      <a class="tab" href="#in-hand" data-view="in-hand">In-Hand Finds<span class="n" id="n-inhand"></span></a>
       <a class="tab" href="#sellers" data-view="sellers">Trusted Sellers<span class="n" id="n-sellers"></span></a>
       <a class="tab" href="#creators" data-view="creators">Creators &amp; Communities</a>
     </nav>
@@ -213,7 +214,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 36px;color:var(--fain
 
 <main class="wrap">
   <section data-view="finds" hidden>
-    <div class="head"><h2>All Finds</h2></div>
+    <div class="head"><h2 id="findsTitle">All Finds</h2></div>
     <div class="tools">
       <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search finds, brands, sellers" aria-label="Search finds"></label>
       <select class="sel" id="brandSel" aria-label="Brand"><option value="">All brands</option></select>
@@ -255,7 +256,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 36px;color:var(--fain
 <dialog id="insp" aria-labelledby="insp-title"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="data.enc.js?v=449b9003fa"></script>
+<script src="data.enc.js?v=0ab1538807"></script>
 <script>
 (function(){
 const AFF = "uc6ab";
@@ -321,26 +322,29 @@ async function loadRates(){
 }
 $("cur").addEventListener("change",e=>{ cur=e.target.value; store.set("44-cur",cur); showRate(); renderFinds(); });
 
-const kako = raw => "https://www.kakobuy.com/item/details?url="+encodeURIComponent(raw)+"&affcode="+AFF;
-const withAff = u => /kakobuy\.com/.test(u) && !/affcode=/.test(u) ? u+(u.includes("?")?"&":"?")+"affcode="+AFF : u;
+const kako = raw => "https://item3.kakobuy.com/item/details?url="+encodeURIComponent(raw)+"&affcode="+AFF;
+const withAff = u => { if(!/kakobuy\.com/.test(u)) return u; u=u.replace(/\/\/(www\.)?kakobuy\.com\/item\//,"//item3.kakobuy.com/item/"); return /affcode=/.test(u)?u:u+(u.includes("?")?"&":"?")+"affcode="+AFF; };
 const market = raw => { const h=host(raw); return /weidian/.test(h)?"Weidian":/taobao|tmall/.test(h)?"Taobao":/1688/.test(h)?"1688":/yupoo/.test(h)?"Yupoo":"Store"; };
 $("aff").addEventListener("click",()=>copy(AFF,"KakoBuy code uc6ab copied"));
 
 let saved = new Set(store.get("44-saved",[]));
-let cat = "", onlySaved = false;
+let cat = "", onlySaved = false, view = "finds";
+const isIn = f => !!f.inhand;
+const pool = () => view==="in-hand" ? F.filter(isIn) : F;
 const cats = ["Footwear","Tops","Knitwear","Outerwear","Bottoms","Accessories"].filter(c=>F.some(f=>f.cat===c));
 const brands = [...new Set(F.map(f=>f.brand))].sort((a,b)=>a.localeCompare(b));
 $("brandSel").innerHTML += brands.map(b=>`<option>${esc(b)}</option>`).join("");
 const mark = b => b.replace(/[^A-Za-z ]/g,"").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const dispName = f => f.multi || (f.colours&&f.colours.length>1) ? f.name+" (multiple colourways)" : f.name;
 const imgs = f => (f.imgs||[]).filter(Boolean);
 const heart = on => `<svg width="15" height="15" viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-8.6C1.1 8.3 3 4.8 6.4 4.8c2 0 3.6 1.1 4.4 2.6h2.4c.8-1.5 2.4-2.6 4.4-2.6 3.4 0 5.3 3.5 3.7 6.6C19 15.6 12 20 12 20z"/></svg>`;
 const tick = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>`;
 const priceHtml = f => f.price==null||f.price===0 ? `<span class="price na">Price varies</span>` : `<span class="price">${fmt(f.price)}${cur!=="CNY"?`<small>¥${f.price}</small>`:""}</span>`;
 
 function renderChips(){
-  const n = c => F.filter(f=>!c||f.cat===c).length;
-  $("cats").innerHTML = `<button class="chip" data-cat="" aria-pressed="${!cat&&!onlySaved}">All <em>${F.length}</em></button>`+
-    cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${cat===c&&!onlySaved}">${esc(c)} <em>${n(c)}</em></button>`).join("")+
+  const P = pool(), n = c => P.filter(f=>!c||f.cat===c).length;
+  $("cats").innerHTML = `<button class="chip" data-cat="" aria-pressed="${!cat&&!onlySaved}">All <em>${P.length}</em></button>`+
+    cats.filter(c=>n(c)).map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${cat===c&&!onlySaved}">${esc(c)} <em>${n(c)}</em></button>`).join("")+
     `<button class="chip saved" data-saved="1" aria-pressed="${onlySaved}">♥ Saved <em>${saved.size}</em></button>`;
 }
 function card(f){
@@ -348,12 +352,12 @@ function card(f){
   return `<article class="card">
     <div class="plate ${im.length?"hasimg":"noimg"}" data-open="${esc(f.id)}" data-mark="${esc(mark(f.brand))}">
       ${im.length?`<img src="${esc(im[0])}" alt="${esc(f.name)} QC photo" loading="lazy" referrerpolicy="no-referrer">`:""}
-      <div class="plate-top"><span class="verified">${tick}In-Hand</span><button class="fav" data-fav="${esc(f.id)}" aria-pressed="${on}" aria-label="${on?"Remove from saved":"Save"} ${esc(f.name)}">${heart(on)}</button></div>
+      <div class="plate-top">${isIn(f)?`<span class="verified">${tick}In-Hand</span>`:"<span></span>"}<button class="fav" data-fav="${esc(f.id)}" aria-pressed="${on}" aria-label="${on?"Remove from saved":"Save"} ${esc(f.name)}">${heart(on)}</button></div>
       ${im.length?"":`<div class="mark-brand">${esc(f.brand)}</div>`}
     </div>
     <div class="card-body">
       <div class="cat">${esc(f.brand)} · ${esc(f.cat)}</div>
-      <h3 class="name" data-open="${esc(f.id)}">${esc(f.name)}</h3>
+      <h3 class="name" data-open="${esc(f.id)}">${esc(dispName(f))}</h3>
       <div class="meta">${f.seller?`<span>${esc(f.seller)}</span>`:""}<span>${esc(market(f.link))}</span></div>
       ${f.colours&&f.colours.length?`<div class="dots">${f.colours.map(c=>`<span class="dot">${esc(c)}</span>`).join("")}</div>`:""}
       <div class="price-row">${priceHtml(f)}</div>
@@ -363,7 +367,7 @@ function card(f){
 }
 function list(){
   const q=$("q").value.trim().toLowerCase(), b=$("brandSel").value, s=$("sort").value;
-  const l = F.filter(f=>(!onlySaved||saved.has(f.id))&&(!cat||f.cat===cat)&&(!b||f.brand===b)&&(!q||[f.name,f.brand,f.seller,f.cat,(f.colours||[]).join(" ")].join(" ").toLowerCase().includes(q)));
+  const l = pool().filter(f=>(!onlySaved||saved.has(f.id))&&(!cat||f.cat===cat)&&(!b||f.brand===b)&&(!q||[f.name,f.brand,f.seller,f.cat,(f.colours||[]).join(" ")].join(" ").toLowerCase().includes(q)));
   const p = f => f.price==null||f.price===0 ? null : f.price;
   return l.sort((x,y)=> s==="low"?(p(x)??1e9)-(p(y)??1e9) : s==="high"?(p(y)??-1)-(p(x)??-1) : s==="az"?x.name.localeCompare(y.name) : String(y.added).localeCompare(String(x.added)));
 }
@@ -384,10 +388,10 @@ function openFind(id){
   const d=$("insp"), on=saved.has(f.id), im=imgs(f);
   d.innerHTML = `<div class="insp-top"><button class="x" data-close aria-label="Close">✕</button>
     ${im.length?`<div class="gallery">${im.map((u,i)=>`<img src="${esc(u)}" alt="${esc(f.name)} QC photo ${i+1}" referrerpolicy="no-referrer">`).join("")}</div>${im.length>1?`<span class="gcount">${im.length} QC photos · swipe</span>`:""}`
-    :`<div class="insp-plain"><span class="verified">${tick}In-Hand Verified</span><div class="cat" style="margin-top:12px">${esc(f.cat)}</div><div class="mark-brand">${esc(f.brand)}</div></div>`}
+    :`<div class="insp-plain">${isIn(f)?`<span class="verified">${tick}In-Hand Verified</span>`:""}<div class="cat" style="margin-top:12px">${esc(f.cat)}</div><div class="mark-brand">${esc(f.brand)}</div></div>`}
   </div>
   <div class="insp-b">
-    <div><div class="cat">${esc(f.brand)} · ${esc(f.cat)}</div><h3 id="insp-title">${esc(f.name)}</h3></div>
+    <div><div class="cat">${esc(f.brand)} · ${esc(f.cat)}</div><h3 id="insp-title">${esc(dispName(f))}</h3></div>
     <div>${priceHtml(f)}</div>
     <dl class="kv">
       <dt>Seller</dt><dd>${esc(f.seller||"Not listed")}</dd>
@@ -413,13 +417,15 @@ $("t-creators").innerHTML = C.map(tile).join("");
 $("t-communities").innerHTML = CM.map(tile).join("");
 $("t-sites").innerHTML = ST.map(tile).join("");
 
-$("n-finds").textContent = F.length; $("n-sellers").textContent = S.length;
+$("n-finds").textContent = F.length; $("n-inhand").textContent = F.filter(isIn).length; $("n-sellers").textContent = S.length;
 $("count").innerHTML = `<span class="k">Items</span>${F.length}`;
 
-const VIEWS = ["finds","sellers","creators"];
+const VIEWS = ["finds","in-hand","sellers","creators"];
 function route(){
   let v=(location.hash||"").slice(1); if(!VIEWS.includes(v)) v="finds";
-  document.querySelectorAll("section[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
+  const sec = v==="in-hand" ? "finds" : v;
+  if((v==="finds"||v==="in-hand") && v!==view){ view=v; cat=""; onlySaved=false; $("findsTitle").textContent = v==="in-hand"?"In-Hand Finds":"All Finds"; renderFinds(); }
+  document.querySelectorAll("section[data-view]").forEach(s=>s.hidden=s.dataset.view!==sec);
   document.querySelectorAll(".tab").forEach(t=>{ if(t.dataset.view===v) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current"); });
 }
 window.addEventListener("hashchange",route);
