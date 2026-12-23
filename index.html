@@ -256,7 +256,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 36px;color:var(--fain
 <dialog id="insp" aria-labelledby="insp-title"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="data.enc.js?v=0ab1538807"></script>
+<script src="data.enc.js?v=101d20c24a"></script>
 <script>
 (function(){
 const AFF = "uc6ab";
@@ -331,7 +331,7 @@ let saved = new Set(store.get("44-saved",[]));
 let cat = "", onlySaved = false, view = "finds";
 const isIn = f => !!f.inhand;
 const pool = () => view==="in-hand" ? F.filter(isIn) : F;
-const cats = ["Footwear","Tops","Knitwear","Outerwear","Bottoms","Accessories"].filter(c=>F.some(f=>f.cat===c));
+const cats = ["Footwear","Tops","Knitwear","Outerwear","Bottoms","Accessories","Bags","Home"].filter(c=>F.some(f=>f.cat===c));
 const brands = [...new Set(F.map(f=>f.brand))].sort((a,b)=>a.localeCompare(b));
 $("brandSel").innerHTML += brands.map(b=>`<option>${esc(b)}</option>`).join("");
 const mark = b => b.replace(/[^A-Za-z ]/g,"").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
@@ -358,7 +358,7 @@ function card(f){
     <div class="card-body">
       <div class="cat">${esc(f.brand)} · ${esc(f.cat)}</div>
       <h3 class="name" data-open="${esc(f.id)}">${esc(dispName(f))}</h3>
-      <div class="meta">${f.seller?`<span>${esc(f.seller)}</span>`:""}<span>${esc(market(f.link))}</span></div>
+      <div class="meta">${f.seller?`<span>${esc(f.seller)}</span>`:""}<span>${esc(market(f.link))}</span>${f.note?`<span>${esc(f.note)}</span>`:""}</div>
       ${f.colours&&f.colours.length?`<div class="dots">${f.colours.map(c=>`<span class="dot">${esc(c)}</span>`).join("")}</div>`:""}
       <div class="price-row">${priceHtml(f)}</div>
       <div class="actions"><a class="btn primary" href="${esc(kako(f.link))}" target="_blank" rel="noopener">Buy on KakoBuy</a><a class="btn ghost" href="${esc(f.link)}" target="_blank" rel="noopener" aria-label="Raw ${esc(market(f.link))} link for ${esc(f.name)}">Raw</a></div>
@@ -396,6 +396,7 @@ function openFind(id){
     <dl class="kv">
       <dt>Seller</dt><dd>${esc(f.seller||"Not listed")}</dd>
       <dt>Store</dt><dd>${esc(market(f.link))}</dd>
+      ${f.note?`<dt>Note</dt><dd>${esc(f.note)}</dd>`:""}
       ${f.colours&&f.colours.length?`<dt>Colours</dt><dd>${esc(f.colours.join(", "))}</dd>`:""}
       <dt>Raw link</dt><dd class="raw">${esc(f.link)}</dd>
     </dl>
