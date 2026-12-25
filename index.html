@@ -35,7 +35,7 @@
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 [hidden]{display:none!important}
 .wrap{max-width:1180px;margin:0 auto;padding-inline:20px}
@@ -147,6 +147,19 @@ h3.sub:first-child{margin-top:0}
 .arrow{margin-left:auto;color:var(--faint);align-self:flex-start}
 .tile:hover .arrow{color:var(--ink)}
 
+/* suggest */
+.sform{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:680px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.sform label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.sform .full{grid-column:1/-1}
+.sform input:not([type=checkbox]),.sform select,.sform textarea{width:100%;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:400;color:var(--ink)}
+.sform input:focus,.sform select:focus,.sform textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.sform textarea{resize:vertical}
+.sform .chk-in{flex-direction:row;align-items:center;gap:8px;align-self:end;padding-bottom:10px}
+.sactions{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.smsg{font-size:14px;color:var(--muted)}
+.smsg.ok{color:var(--ok)} .smsg.bad{color:var(--bad)}
+@media (max-width:560px){.sform{grid-template-columns:1fr;padding:16px}}
+
 /* inspector */
 dialog{border:1px solid var(--line);border-radius:18px;padding:0;background:var(--surface);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px)}
 dialog::backdrop{background:rgba(8,9,12,.55);backdrop-filter:blur(3px)}
@@ -195,6 +208,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 36px;color:var(--fain
       <a class="tab" href="#in-hand" data-view="in-hand">In-Hand<span class="n" id="n-inhand"></span></a>
       <a class="tab" href="#sellers" data-view="sellers">Trusted Sellers<span class="n" id="n-sellers"></span></a>
       <a class="tab" href="#creators" data-view="creators">Creators &amp; Communities</a>
+      <a class="tab" href="#suggest" data-view="suggest">Suggest</a>
     </nav>
     <div class="info">
       <span class="pill rate" id="rate"><span class="k">£1</span> = ¥—</span>
@@ -235,6 +249,22 @@ footer{border-top:1px solid var(--line);padding-block:24px 36px;color:var(--fain
     <div class="tiles" id="t-sellers"></div>
   </section>
 
+  <section data-view="suggest" hidden>
+    <div class="head"><h2>Suggest a find</h2></div>
+    <form class="sform" id="sForm" autocomplete="off" novalidate>
+      <label class="full">Link<input id="s-link" type="url" required placeholder="KakoBuy, Taobao, Weidian, 1688 or Yupoo link"></label>
+      <label class="full">What is it?<input id="s-name" required maxlength="120" placeholder="Supreme box logo hoodie"></label>
+      <label>Category<select id="s-cat"><option value="">Pick one</option><option>Footwear</option><option>Tops</option><option>Knitwear</option><option>Outerwear</option><option>Bottoms</option><option>Accessories</option><option>Bags</option><option>Home</option><option>Seller</option></select></label>
+      <label>Price (¥)<input id="s-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></label>
+      <label class="full">Notes<textarea id="s-notes" rows="3" maxlength="1000" placeholder="Batch, sizing, which colour, anything worth knowing"></textarea></label>
+      <label>Your name<input id="s-who" maxlength="40" placeholder="Optional"></label>
+      <label class="chk-in"><input id="s-own" type="checkbox"> I own this (in-hand)</label>
+      <div class="sactions"><button class="btn primary" type="submit" id="s-send">Send suggestion</button><span class="smsg" id="s-msg" role="status"></span></div>
+    </form>
+    <h3 class="sub" id="s-mine-h" hidden>Sent from this device</h3>
+    <div class="tiles" id="s-mine"></div>
+  </section>
+
   <section data-view="creators" hidden>
     <h3 class="sub">Creators</h3>
     <div class="tiles" id="t-creators"></div>
@@ -248,7 +278,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 36px;color:var(--fain
 <footer>
   <div class="wrap foot">
     <a class="logo" href="#finds"><b>44</b>FINDS</a>
-    <p>Links only. 44FINDS doesn't sell anything. · <button class="linkbtn" id="lockBtn" type="button">Lock</button></p>
+    <p><a href="#suggest">Suggest a find</a> · Links only. 44FINDS doesn't sell anything. · <button class="linkbtn" id="lockBtn" type="button">Lock</button></p>
   </div>
 </footer>
 </div>
@@ -256,7 +286,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 36px;color:var(--fain
 <dialog id="insp" aria-labelledby="insp-title"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="data.enc.js?v=cf312a5b90"></script>
+<script src="data.enc.js?v=2775abe944"></script>
 <script>
 (function(){
 const AFF = "uc6ab";
@@ -421,7 +451,38 @@ $("t-sites").innerHTML = ST.map(tile).join("");
 $("n-finds").textContent = F.length; $("n-inhand").textContent = F.filter(isIn).length; $("n-sellers").textContent = S.length;
 $("count").innerHTML = `<span class="k">Items</span>${F.length}`;
 
-const VIEWS = ["finds","in-hand","sellers","creators"];
+/* suggestions -> private GitHub issues */
+const SG = D.suggest||null;
+const mine = () => store.get("44-sent",[]);
+function renderMine(){
+  const m = mine(); $("s-mine-h").hidden = !m.length;
+  $("s-mine").innerHTML = m.slice().reverse().map(x=>`<a class="tile" href="${esc(x.link)}" target="_blank" rel="noopener"><span class="tile-b"><span class="tile-n">${esc(x.name)}</span><span class="tile-s">${esc(x.when)}</span><span class="plat">Sent</span></span><span class="arrow" aria-hidden="true">↗</span></a>`).join("");
+}
+renderMine();
+if(!SG){ $("s-msg").textContent = "Suggestions aren't switched on yet."; $("s-send").disabled = true; }
+$("sForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const link = v("s-link"), name = v("s-name");
+  const msg = $("s-msg"); msg.className = "smsg";
+  if(!/^https?:\/\/\S+\.\S+/.test(link)){ msg.textContent = "Add the item's link first."; msg.classList.add("bad"); $("s-link").focus(); return; }
+  if(!name){ msg.textContent = "Say what the item is."; msg.classList.add("bad"); $("s-name").focus(); return; }
+  const who = v("s-who"), cat = $("s-cat").value, price = v("s-price"), notes = v("s-notes"), own = $("s-own").checked;
+  const body = ["**Link:** "+link, "**Item:** "+name, cat&&("**Category:** "+cat), price&&("**Price:** ¥"+price), "**In-hand:** "+(own?"Yes":"No"), who&&("**From:** "+who), notes&&("\n**Notes:**\n"+notes)].filter(Boolean).join("\n");
+  $("s-send").disabled = true; msg.textContent = "Sending…";
+  try{
+    const r = await fetch("https://api.github.com/repos/"+SG.repo+"/issues",{method:"POST",headers:{Authorization:"Bearer "+SG.token,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({title:"Suggestion: "+name.slice(0,100),body})});
+    if(!r.ok) throw r.status;
+    const m = mine(); m.push({name,link,when:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"})}); store.set("44-sent",m.slice(-30));
+    $("sForm").reset(); msg.textContent = "Sent. Thanks!"; msg.classList.add("ok"); renderMine();
+  }catch(err){
+    msg.textContent = err===401||err===403 ? "Suggestions are switched off right now." : "Couldn't send. Check your connection and try again.";
+    msg.classList.add("bad");
+  }
+  $("s-send").disabled = false;
+});
+
+const VIEWS = ["finds","in-hand","sellers","creators","suggest"];
 function route(){
   let v=(location.hash||"").slice(1); if(!VIEWS.includes(v)) v="finds";
   const sec = v==="in-hand" ? "finds" : v;
